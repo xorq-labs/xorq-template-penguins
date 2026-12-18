@@ -77,7 +77,6 @@ def fit_and_score_sklearn_pipeline(pipeline, train, test):
 
 params = {
     "logistic__C": 1E-4,
-    "logistic__penalty": "l2",
 }
 (train, test) = get_penguins_splits()
 sklearn_pipeline = make_pipeline(params=params)
@@ -86,7 +85,9 @@ xorq_pipeline = Pipeline.from_instance(sklearn_pipeline)
 fitted_pipeline = xorq_pipeline.fit(train, features=features, target=target)
 #
 train_predicted = fitted_pipeline.fitted_steps[-1].predicted
-expr = test_predicted = fitted_pipeline.predict(test[features])
+# tag the prediction input so `xorq serve-unbound --to-unbind-tag penguins_input`
+# can swap it for the rows a client sends
+expr = test_predicted = fitted_pipeline.predict(test[features].tag("penguins_input"))
 
 
 if __name__ == "__pytest_main__":
